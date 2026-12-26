@@ -11,6 +11,9 @@ END = pd.Timestamp("2017-03-31")   # 관측 종료일
 GRACE = 30                         # 만료 후 재결제 허용 일수 (Kaggle 공식 이탈 정의)
 FAR = 450                          # 만료일이 거래일보다 이만큼 넘게 뒤면 표시
 RELIABLE_FROM = 2015 * 12 + 3      # 2015-04. 그 이전 첫 거래는 기존 가입자가 섞여 신규로 보기 어렵다
+# 원본에 거래 기록이 거의 없는 (결제수단, 월). 08_gap_check.py로 확인. 이탈이 아니라 기록 누락으로 본다
+GAPS = {39: ["2015-10", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06"]} | {
+    k: ["2015-01", "2015-02", "2015-04", "2015-05"] for k in (31, 33, 34)}
 INTS = ["payment_method_id", "payment_plan_days", "plan_list_price", "actual_amount_paid",
         "is_auto_renew", "transaction_date", "membership_expire_date", "is_cancel"]
 
@@ -88,7 +91,19 @@ def clean(t):
     # 이탈: 이 행의 만료일 이후 30일 안에 새 결제가 없으면 1, 관측이 끝나 알 수 없으면 NA
     last = t.uid != t.uid.shift(-1)
     next_td, next_pay = t.transaction_date.shift(-1), pay.shift(-1, fill_value=False)
-    limit = t.expire_adj + pd.Timedelta(days=GRACE)
+    # 기록 누락 연결: 같은 누락 수단의 자동갱신이 이어지고 그 사이 달이 모두 누락 월이면 계속 이용한 것으로 본다
+    tm = month_index(t.transaction_date)
+    nm = tm.shift(-1, fill_value=0)
+    bridge = ~last & next_pay & (t.is_auto_renew == 1) & (t.is_auto_renew.shift(-1) == 1) & (nm > tm + 1) & (
+        t.payment_method_id == t.payment_method_id.shift(-1)) & t.payment_method_id.isin(list(GAPS))
+    for i in np.flatnonzero(bridge):
+        gap = GAPS[t.payment_method_id.iat[i]]
+        if any(month_label(m) not in gap for m in range(tm.iat[i] + 1, nm.iat[i])):
+            bridge.iat[i] = False
+    t["flag_record_gap"] = bridge
+    t["active_until"] = t.expire_adj.where(~bridge | (t.expire_adj >= next_td), next_td)
+    log["표시·연결: 결제수단 기록 누락"] = int(bridge.sum())
+    limit = t.active_until + pd.Timedelta(days=GRACE)
     churn = pd.Series(0, index=t.index, dtype="Int8")
     churn[~last & next_pay & (next_td > limit)] = 1
     churn[last & (limit <= END)] = 1
@@ -112,6 +127,7 @@ def build_users(t, users, raw):
     u["first_paid_date"] = t[t.is_first_paid].set_index("uid").transaction_date.reindex(u.index)
     u["n_payments"] = pay.groupby("uid").size().reindex(u.index, fill_value=0)
     u["n_cancels"] = (t.is_cancel == 1).groupby(t.uid).sum()
+    u["gap_method_user"] = t.payment_method_id.isin(list(GAPS)).groupby(t.uid).any()
     u["revenue_total"] = t.groupby("uid").revenue.sum()
     u["n_churn"] = (t.is_churn == 1).fillna(False).astype(int).groupby(t.uid).sum()
     u["started_free"] = u.first_payment_date.notna() & (u.first_paid_date != u.first_payment_date)
@@ -135,7 +151,7 @@ def cohort_table(t, u, col):
     keep = (cu >= 0) & (t.transaction_date >= start.to_numpy()[t.uid])
     x, cu = t[keep], cu[keep]
     tm = month_index(x.transaction_date).to_numpy() - base
-    em = month_index(x.expire_adj).to_numpy() - base
+    em = month_index(x.active_until).to_numpy() - base
     uid = x.uid.to_numpy()
     lastm = np.r_[(uid[1:] != uid[:-1]) | (tm[1:] != tm[:-1]), True]
     a, cc, uu, ee = tm[lastm], cu[lastm], uid[lastm], em[lastm]
@@ -194,9 +210,14 @@ def main(raw, out):
         f"{out}/transactions_clean.parquet", index=False)
     cohort_table(t, u, "first_payment_date").to_csv(f"{out}/cohort_monthly_all.csv", index=False)
     cohort_table(t, u, "first_paid_date").to_csv(f"{out}/cohort_monthly_paid.csv", index=False)
+    # 기록 누락 수단을 쓴 사용자를 뺀 유료 코호트. 매출 예측(F3)에는 이 표를 권장한다
+    ok = ~u.gap_method_user.to_numpy()
+    cohort_table(t[ok[t.uid]], u.assign(first_paid_date=u.first_paid_date.where(ok)), "first_paid_date").to_csv(
+        f"{out}/cohort_monthly_paid_nogap.csv", index=False)
     pick = np.random.default_rng(38).choice(len(users), 1000, replace=False)
     template(t[t.uid.isin(pick)], u).to_csv(f"{out}/f1_template_sample.csv", index=False)
     log |= {"사용자": len(users), "결제 없이 취소만 있는 사용자": int((u.n_payments == 0).sum()),
+            "기록 누락 수단을 쓴 유료 사용자": int((u.gap_method_user & u.first_paid_date.notna()).sum()),
             "0원 이용으로 시작한 사용자": int(u.started_free.sum()),
             "가입일 정보 없는 사용자": int(u.no_member_info.sum())}
     pd.Series(log, name="count").rename_axis("rule").to_csv(f"{out}/cleaning_log.csv")
