@@ -49,11 +49,13 @@
 | payment_method | str | | 결제 수단 |
 | settlement_date | date | | 정산일 |
 | settlement_amount | int | | 정산액(원). 환불 정산은 음수 |
+| settlement_fee | int | | 정산 때 뗀 수수료(원, 부가세 포함). 환불로 돌려받은 수수료는 음수. 모르면 0이 아니라 비움 |
 | grade_or_course | str | | 학년·과정 (A: 학년, B: 수능 연도, C: 시험 회차) |
 | stage_end_date | date | | 학습 단계 종료 예정일 (D는 비움) |
 
 - **출처 등급**(self / witnessed_or_pg / direct_api)과 **사업 유형**(A / B / C / D)은 행마다 적지 않고 업로드할 때 한 번 고릅니다.
-- **v0에서 바뀐 점**: `original_record_id` 추가, `source_grade`·`segment` 제거. 전처리한 KKBox 표본은 v0(17열)이므로 F1에 넣기 전에 v1로 바꿔야 합니다.
+- **정산 검산**: 세 값이 모두 있으면 `paid_amount − settlement_fee = settlement_amount`여야 합니다. 수수료가 비어 있으면 F1은 차이를 "수수료 추정"으로 표시합니다. 요율 근거는 `docs/refund_settlement_rules.md`.
+- **v0에서 바뀐 점**: `original_record_id`·`settlement_fee` 추가, `source_grade`·`segment` 제거. 전처리한 KKBox 표본은 v0(17열)이므로 F1에 넣기 전에 v1로 바꿔야 합니다.
 
 ## 3. 원본 → 템플릿 매핑
 

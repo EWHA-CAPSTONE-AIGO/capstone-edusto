@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | `paymentKey`, `transactionKey` | 결제 / 승인·취소 거래마다 다른 번호 | `original_record_id`, `record_id` |
 | `amount` | 결제 금액 | `paid_amount` |
-| `supplyAmount`, `vat` | 결제 **수수료**의 공급가액과 부가세 | 없음 |
+| `supplyAmount`, `vat` | 결제 **수수료**의 공급가액과 부가세 | `settlement_fee` (둘의 합) |
 | `payOutAmount` | 결제 금액에서 수수료를 뺀 지급 금액 | `settlement_amount` |
 | `soldDate` | 정산 기준이 되는 매출일 | 없음 |
 | `paidOutDate` | 실제 지급일 | `settlement_date` |

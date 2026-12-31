@@ -1,6 +1,6 @@
-record_id,user_id,event_date,event_type,original_record_id,plan_id,plan_period_days,list_price,paid_amount,is_auto_renew,expire_date,payment_method,settlement_date,settlement_amount,grade_or_course,stage_end_date
-R0001,U001,2026-01-05,new,,MONTHLY,30,60000,60000,true,2026-02-04,card,2026-01-08,58200,초6,2026-02-28
-R0002,U001,2026-02-04,renew,,MONTHLY,30,60000,60000,true,2026-03-06,card,2026-02-07,58200,초6,2026-02-28
-R0003,U001,2026-02-10,refund,R0002,MONTHLY,30,60000,-48000,true,2026-02-10,card,2026-02-13,-46560,초6,2026-02-28
-R0004,U002,2026-01-12,,,MONTHLY,30,60000,54000,true,2026-02-11,transfer,2026-01-15,52380,초3,2026-02-28
-R0005,U002,2026-02-02,cancel,,MONTHLY,30,60000,0,false,2026-02-11,transfer,,,초3,2026-02-28
+record_id,user_id,event_date,event_type,original_record_id,plan_id,plan_period_days,list_price,paid_amount,is_auto_renew,expire_date,payment_method,settlement_date,settlement_amount,settlement_fee,grade_or_course,stage_end_date
+R0001,U001,2026-01-05,new,,MONTHLY,30,60000,60000,true,2026-02-04,card,2026-01-08,57756,2244,초6,2026-02-28
+R0002,U001,2026-02-04,renew,,MONTHLY,30,60000,60000,true,2026-03-06,card,2026-02-07,57756,2244,초6,2026-02-28
+R0003,U001,2026-02-10,refund,R0002,MONTHLY,30,60000,-48000,true,2026-02-10,card,2026-02-13,-46205,-1795,초6,2026-02-28
+R0004,U002,2026-01-12,,,MONTHLY,30,60000,54000,true,2026-02-11,transfer,2026-01-15,52812,1188,초3,2026-02-28
+R0005,U002,2026-02-02,cancel,,MONTHLY,30,60000,0,false,2026-02-11,transfer,,,,초3,2026-02-28
