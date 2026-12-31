@@ -67,7 +67,7 @@ public class StorageClient {
         String[] segments = path.split("/", -1);
         if (Arrays.stream(segments)
                 .anyMatch(s -> !SEGMENT.matcher(s).matches() || s.equals(".") || s.equals(".."))) {
-            throw new IllegalArgumentException("잘못된 저장 경로입니다.");
+            throw new ApiException(ErrorCode.INVALID_REQUEST);
         }
         return UriComponentsBuilder.fromUriString(properties.url())
                 .pathSegment("storage", "v1", "object", properties.bucket())

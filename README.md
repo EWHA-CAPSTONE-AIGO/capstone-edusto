@@ -135,7 +135,7 @@ cd backend && ./gradlew bootRun --args='--spring.profiles.active=local'
 cd frontend && pnpm dev
 ```
 
-http://localhost:3000 에 `백엔드 UP · 분석 서버 UP`이 보이면 세 서버가 모두 연결된 것입니다. 목 API를 켜 두면(`NEXT_PUBLIC_API_MOCKING=enabled`) 서버가 꺼져 있어도 `UP`으로 보이니, 끄고 프론트엔드를 다시 실행한 뒤 확인하세요. API 문서는 http://localhost:8080/swagger-ui/index.html 에서 봅니다.
+http://localhost:3000 에 `백엔드 UP · 분석 서버 UP`이 보이면 세 서버가 모두 연결된 것입니다. 목 API를 켜 두면(`NEXT_PUBLIC_API_MOCKING=enabled`) 서버가 꺼져 있어도 `UP`으로 보이니, 끄고 프론트엔드를 다시 실행하고 열어 둔 탭은 새로고침한 뒤 확인하세요. API 문서는 http://localhost:8080/swagger-ui/index.html 에서 봅니다.
 
 Supabase 연결과 환경 변수 등 자세한 내용은 [frontend](frontend/README.md), [backend](backend/README.md), [analysis](analysis/README.md) 문서를 참고하세요.
 

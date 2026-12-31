@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.aigo.edusto.global.error.ApiException;
+import com.aigo.edusto.global.error.ErrorCode;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.util.Map;
@@ -86,13 +87,13 @@ class StorageClientTest {
     void Supabase가_거부하는_한글_경로를_미리_막는다() {
         assertThatThrownBy(
                         () -> client.upload("cases/1/결제 내역.csv", new byte[1], MediaType.TEXT_PLAIN))
-                .isInstanceOf(IllegalArgumentException.class);
+                .hasFieldOrPropertyWithValue("code", ErrorCode.INVALID_REQUEST);
         assertThat(files).isEmpty();
     }
 
     @Test
     void 상위_폴더로_벗어나는_경로를_막는다() {
         assertThatThrownBy(() -> client.download("cases/../../other/file"))
-                .isInstanceOf(IllegalArgumentException.class);
+                .hasFieldOrPropertyWithValue("code", ErrorCode.INVALID_REQUEST);
     }
 }
