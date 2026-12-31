@@ -16,6 +16,7 @@
 | 2026-11-17 | 브랜치 전략을 `feature/*` → `develop` → `main`으로 변경. `develop`을 기본 브랜치로, `main`은 배포용으로만 사용 | 팀 결정. 개발 중인 코드와 배포본을 분리 |
 | 2026-12-31 | 기술 스택 확정: Next.js + TypeScript(화면), Java Spring Boot(웹 요청 처리·심사 관리), Python FastAPI(분석·보고서 생성). 레포 하나에 `frontend/`·`backend/`·`analysis/`로 나눔 | 팀 결정. 최종 보고서 그림 2의 구조를 따르고, API 변경을 PR 하나로 묶기 위함 |
 | 2026-12-31 | CodeRabbit 자동 승인을 모든 PR에 사용 | 팀 결정. 리뷰 대기 시간을 줄이기 위함 |
+| 2026-12-31 | 협업 컨벤션을 `README.md`에서 `docs/convention.md`로 옮김 | README는 프로젝트 소개에 집중하고 규칙은 따로 찾기 쉽게 하기 위함 |
 
 ## 일정이 밀릴 때 줄이는 순서
 1. 유형 C·D의 서비스 수준 지원 (A·B 우선)

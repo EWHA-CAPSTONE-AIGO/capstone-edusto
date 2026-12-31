@@ -1,4 +1,4 @@
-// 커밋 메시지 규칙: "타입: 작업 내용 [#이슈번호]" (README.md 협업 컨벤션 3번)
+// 커밋 메시지 규칙: "타입: 작업 내용 [#이슈번호]" (docs/convention.md 3번)
 export default {
   parserPreset: {
     parserOpts: {
