@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+reviews:
+  # 지적 사항이 해결되고 검사를 통과하면 CodeRabbit이 자동으로 승인합니다.
+  auto_approvals:
+    enabled: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - develop
+      - main
+  path_filters:
+    - "!pnpm-lock.yaml"
+    - "!data/**"
+    - "!**/generated/**"

@@ -1,0 +1,22 @@
+{
+  "name": "edusto",
+  "private": true,
+  "description": "EduSTO 모노레포 공통 도구 (커밋 검사)",
+  "scripts": {
+    "prepare": "husky",
+    "format:check": "prettier --check '**/*.{json,yml,yaml,mjs,ts,tsx,css}'"
+  },
+  "lint-staged": {
+    "*.{json,yml,yaml,mjs}": "prettier --write"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3"
+  },
+  "packageManager": "pnpm@11.22.0",
+  "prettier": {
+    "printWidth": 100
+  }
+}

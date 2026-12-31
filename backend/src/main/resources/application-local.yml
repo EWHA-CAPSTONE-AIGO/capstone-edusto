@@ -1,0 +1,16 @@
+# Supabase 없이 실행하는 로컬 프로필. 내장 DB라서 서버를 끄면 데이터가 사라집니다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:edusto;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+
+supabase:
+  url: ${SUPABASE_URL:http://localhost:54321}
+  secret-key: ${SUPABASE_SECRET_KEY:local}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
