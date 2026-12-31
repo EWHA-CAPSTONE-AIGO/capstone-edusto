@@ -1,7 +1,31 @@
+# 환경 변수
 .env
+.env.*
+!.env.example
+
+# 데이터 원본·중간 결과
 data/raw/
 data/interim/
 *.zip
 *.7z
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Java / Gradle
+.gradle/
+backend/build/
+backend/bin/
+backend/out/
+
+# Python
 __pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# 편집기·OS
+.idea/
 .DS_Store
