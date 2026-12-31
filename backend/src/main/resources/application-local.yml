@@ -7,7 +7,7 @@ spring:
 
 supabase:
   url: ${SUPABASE_URL:http://localhost:54321}
-  service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:local}
+  secret-key: ${SUPABASE_SECRET_KEY:local}
 
 springdoc:
   api-docs:

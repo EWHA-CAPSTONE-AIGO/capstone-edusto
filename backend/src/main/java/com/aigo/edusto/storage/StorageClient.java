@@ -26,10 +26,10 @@ public class StorageClient {
                         HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build());
         factory.setReadTimeout(Duration.ofSeconds(30));
         this.properties = properties;
+        // 새 비밀 키(sb_secret_...)는 JWT가 아니므로 Authorization이 아닌 apikey 헤더로만 보냅니다.
         this.client =
                 builder.requestFactory(factory)
-                        .defaultHeader("apikey", properties.serviceRoleKey())
-                        .defaultHeader("Authorization", "Bearer " + properties.serviceRoleKey())
+                        .defaultHeader("apikey", properties.secretKey())
                         .build();
     }
 

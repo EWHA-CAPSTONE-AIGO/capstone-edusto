@@ -1,2 +1,7 @@
 data/
 pnpm-lock.yaml
+backend/build/
+analysis/.venv/
+.next/
+frontend/next-env.d.ts
+frontend/public/mockServiceWorker.js

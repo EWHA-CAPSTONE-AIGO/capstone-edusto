@@ -29,8 +29,7 @@ class StorageClientTest {
                     String path = exchange.getRequestURI().getPath();
                     byte[] body = exchange.getRequestBody().readAllBytes();
                     boolean authorized =
-                            "Bearer key"
-                                    .equals(exchange.getRequestHeaders().getFirst("Authorization"));
+                            "key".equals(exchange.getRequestHeaders().getFirst("apikey"));
                     byte[] response = new byte[0];
                     int status = authorized ? 200 : 401;
                     if (exchange.getRequestMethod().equals("POST")) {

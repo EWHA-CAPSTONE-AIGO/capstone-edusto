@@ -13,6 +13,8 @@ data/interim/
 node_modules/
 .next/
 *.tsbuildinfo
+frontend/next-env.d.ts
+.vercel/
 
 # Java / Gradle
 .gradle/

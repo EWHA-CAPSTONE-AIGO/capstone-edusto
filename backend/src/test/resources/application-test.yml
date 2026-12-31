@@ -6,7 +6,7 @@ spring:
 
 supabase:
   url: http://localhost:1
-  service-role-key: test
+  secret-key: test
   bucket: test
 
 analysis:

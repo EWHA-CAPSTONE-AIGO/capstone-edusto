@@ -28,7 +28,7 @@ spring:
 
 supabase:
   url: ${SUPABASE_URL}
-  service-role-key: ${SUPABASE_SERVICE_ROLE_KEY}
+  secret-key: ${SUPABASE_SECRET_KEY}
   bucket: ${SUPABASE_BUCKET:case-files}
 
 analysis:
