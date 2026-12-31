@@ -30,28 +30,30 @@
 - transactions_v2는 원래 2017년 3월 갱신분이 중심인 파일입니다(2017-03 거래 78.4만 행). 24개월 코호트 유지율·백테스트 뼈대에는 Kaggle 원본 `transactions.csv`(2015-01-01~2017-02-28, 26개월, 21,547,746행, 2026-11-16 확보)를 씁니다. Mendeley 사본은 Kaggle 원본 `transactions_v2.csv`로 대체되어 더 쓰지 않습니다.
 - SHA-256 `926b9b15…e2ce` (Mendeley 공개 해시와 일치).
 
-## 2. F1 입력 CSV 템플릿 (초안 v0)
-결제사 내보내기 형식에 가깝게 잡았습니다. 이름은 팀에서 확정하세요.
+## 2. F1 입력 CSV 템플릿 (v1)
+예시 파일: `data/template/f1_template_v1.csv` (가상 데이터). UTF-8, 날짜는 `YYYY-MM-DD`, 금액은 원 단위 정수입니다.
 
-| 컬럼 | 타입 | 설명 |
-| --- | --- | --- |
-| record_id | str | 원천 행 ID (추적용) |
-| user_id | str | 가명 처리된 사용자 ID |
-| event_date | date | 결제·해지·환불 발생일 |
-| event_type | enum | new / renew / cancel / refund (F1이 판별, 입력은 비어 있어도 됨) |
-| plan_id | str | 요금제 |
-| plan_period_days | int | 이용 기간(일) |
-| list_price | int | 정가(원) |
-| paid_amount | int | 실결제액(원), 환불은 음수 |
-| is_auto_renew | bool | 자동 갱신 여부 |
-| expire_date | date | 이용 만료일 |
-| payment_method | str | 결제 수단 |
-| settlement_date | date | 정산일 |
-| settlement_amount | int | 정산액(원) |
-| source_grade | enum | self / witnessed_or_pg / direct_api |
-| segment | enum | A / B / C / D |
-| grade_or_course | str | 학년·과정 (A: 학년, B: 수능 연도, C: 시험 회차) |
-| stage_end_date | date | 학습 단계 종료 예정일 (D는 비움) |
+| 컬럼 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| record_id | str | O | 원천 행 ID (추적용) |
+| user_id | str | O | 가명 처리된 사용자 ID |
+| event_date | date | O | 결제·해지·환불 발생일 |
+| event_type | enum | | new / renew / cancel / refund. 비어 있으면 F1이 판별 |
+| original_record_id | str | | 환불이면 원래 결제의 `record_id` |
+| plan_id | str | O | 요금제 |
+| plan_period_days | int | O | 이용 기간(일) |
+| list_price | int | O | 정가(원) |
+| paid_amount | int | O | 실결제액(원). 환불은 음수, 해지는 0 |
+| is_auto_renew | bool | | 자동 갱신 여부 |
+| expire_date | date | O | 이용 만료일. 환불이면 환불로 이용이 끝난 날 |
+| payment_method | str | | 결제 수단 |
+| settlement_date | date | | 정산일 |
+| settlement_amount | int | | 정산액(원). 환불 정산은 음수 |
+| grade_or_course | str | | 학년·과정 (A: 학년, B: 수능 연도, C: 시험 회차) |
+| stage_end_date | date | | 학습 단계 종료 예정일 (D는 비움) |
+
+- **출처 등급**(self / witnessed_or_pg / direct_api)과 **사업 유형**(A / B / C / D)은 행마다 적지 않고 업로드할 때 한 번 고릅니다.
+- **v0에서 바뀐 점**: `original_record_id` 추가, `source_grade`·`segment` 제거. 전처리한 KKBox 표본은 v0(17열)이므로 F1에 넣기 전에 v1로 바꿔야 합니다.
 
 ## 3. 원본 → 템플릿 매핑
 
@@ -67,7 +69,7 @@
 | membership_expire_date | expire_date | |
 | is_cancel | event_type = cancel | |
 | payment_method_id | payment_method | |
-| (없음) | settlement_*, source_grade, segment, grade_or_course, stage_end_date | 교육 보정 단계에서 생성 |
+| (없음) | settlement_*, original_record_id, grade_or_course, stage_end_date | 교육 보정 단계에서 생성 |
 
 **OULAD `studentRegistration`**
 | OULAD | 템플릿 | 비고 |
