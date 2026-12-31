@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: edusto-backend
+  config:
+    # backend/ 또는 저장소 루트 어디서 실행해도 backend/.env를 읽습니다.
+    import: "optional:file:./.env[.properties],optional:file:./backend/.env[.properties]"
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # 테이블은 Flyway로만 바꿉니다.
+    properties:
+      hibernate.default_schema: edusto
+  flyway:
+    # Supabase의 public 스키마는 공개 API로 노출될 수 있어 별도 스키마를 씁니다.
+    schemas: edusto
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${supabase.url}/auth/v1
+          jwk-set-uri: ${supabase.url}/auth/v1/.well-known/jwks.json
+          jws-algorithms: ES256,RS256
+          audiences: authenticated
+
+supabase:
+  url: ${SUPABASE_URL}
+  service-role-key: ${SUPABASE_SERVICE_ROLE_KEY}
+  bucket: ${SUPABASE_BUCKET:case-files}
+
+analysis:
+  base-url: ${ANALYSIS_BASE_URL:http://localhost:8000}
+  connect-timeout: 3s
+  read-timeout: 60s
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}

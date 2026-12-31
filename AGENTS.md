@@ -20,3 +20,4 @@ AI 도구와 팀원이 함께 보는 코드 작업 규칙입니다. 프로젝트
 
 ## 명령어
 - `pnpm install`: 커밋 검사 도구 설치 (저장소 루트에서 한 번)
+- `backend/`에서 `./gradlew build`: 백엔드 형식 검사·테스트·빌드 (실행 방법은 `backend/README.md`)
