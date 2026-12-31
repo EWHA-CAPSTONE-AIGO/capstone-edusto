@@ -35,6 +35,7 @@ analysis:
   base-url: ${ANALYSIS_BASE_URL:http://localhost:8000}
   connect-timeout: 3s
   read-timeout: 60s
+  health-timeout: 3s # 상태 확인은 분석 작업과 달리 짧게 끊습니다.
 
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}

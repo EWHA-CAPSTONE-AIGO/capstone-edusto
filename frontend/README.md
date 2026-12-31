@@ -3,7 +3,8 @@
 Next.js + TypeScript. 기업 담당자와 심사 담당자가 쓰는 화면입니다.
 
 ```bash
-pnpm install   # 저장소 루트 또는 이 폴더에서
+cd frontend
+pnpm install
 pnpm dev       # http://localhost:3000
 ```
 

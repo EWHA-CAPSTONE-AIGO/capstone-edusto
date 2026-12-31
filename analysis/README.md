@@ -12,8 +12,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pytest   # 검사
 
 | 폴더 | 내용 |
 | --- | --- |
-| `app/` | API. 요청을 받아 `engine`을 부릅니다 |
-| `engine/` | 계산 코드. FastAPI와 DB를 쓰지 않습니다 (Ruff가 검사) |
+| `app/` | API. 지금은 `/health`만 동작하고, `/analyze`와 `/reports`는 501을 반환합니다. `engine` 연결은 예정입니다 |
+| `engine/` | 계산 코드. FastAPI와 DB를 쓰지 않습니다 (Ruff가 FastAPI와 주요 DB 라이브러리 import를 막습니다) |
 | `engine/profiles/` | 사업 유형 A~D 프로필 |
 
 백테스트 스크립트에서 엔진을 쓸 때는 이 폴더에서 `uv run python ../scripts/파일.py`로 실행합니다.

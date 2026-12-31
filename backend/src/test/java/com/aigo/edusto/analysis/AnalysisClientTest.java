@@ -48,6 +48,7 @@ class AnalysisClientTest {
                 new AnalysisProperties(
                         "http://localhost:" + server.getAddress().getPort(),
                         Duration.ofMillis(300),
+                        Duration.ofSeconds(10),
                         Duration.ofMillis(300)));
     }
 

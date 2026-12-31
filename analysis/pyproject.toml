@@ -28,6 +28,10 @@ select = ["E", "F", "I", "B", "UP", "TID251"]
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "fastapi".msg = "engine/에서는 FastAPI를 쓰지 않습니다."
 "app".msg = "engine/에서는 app/을 불러오지 않습니다."
+"sqlite3".msg = "engine/에서는 DB에 접근하지 않습니다."
+"sqlalchemy".msg = "engine/에서는 DB에 접근하지 않습니다."
+"psycopg".msg = "engine/에서는 DB에 접근하지 않습니다."
+"supabase".msg = "engine/에서는 DB에 접근하지 않습니다."
 
 [tool.ruff.lint.per-file-ignores]
 "app/**" = ["TID251"]

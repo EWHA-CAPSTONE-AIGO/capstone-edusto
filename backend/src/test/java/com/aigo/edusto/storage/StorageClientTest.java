@@ -66,12 +66,28 @@ class StorageClientTest {
     @Test
     void 올린_파일을_그대로_받고_덮어쓰지_않는다() {
         byte[] content = "금액,날짜".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        client.upload("cases/1/결제 내역.csv", content, MediaType.parseMediaType("text/csv"));
+        client.upload("cases/1/original.csv", content, MediaType.parseMediaType("text/csv"));
 
-        assertThat(files).containsKey("/storage/v1/object/bucket/cases/1/결제 내역.csv");
-        assertThat(client.download("cases/1/결제 내역.csv")).isEqualTo(content);
-        assertThatThrownBy(() -> client.upload("cases/1/결제 내역.csv", content, MediaType.TEXT_PLAIN))
+        assertThat(files).containsKey("/storage/v1/object/bucket/cases/1/original.csv");
+        assertThat(client.download("cases/1/original.csv")).isEqualTo(content);
+        assertThatThrownBy(
+                        () -> client.upload("cases/1/original.csv", content, MediaType.TEXT_PLAIN))
                 .isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void 빈_파일은_빈_배열로_받는다() {
+        client.upload("cases/1/empty.csv", new byte[0], MediaType.TEXT_PLAIN);
+
+        assertThat(client.download("cases/1/empty.csv")).isEmpty();
+    }
+
+    @Test
+    void Supabase가_거부하는_한글_경로를_미리_막는다() {
+        assertThatThrownBy(
+                        () -> client.upload("cases/1/결제 내역.csv", new byte[1], MediaType.TEXT_PLAIN))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(files).isEmpty();
     }
 
     @Test

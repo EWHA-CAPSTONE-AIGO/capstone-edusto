@@ -19,7 +19,7 @@ export default {
   rules: {
     "header-format": [2, "always"],
     "type-enum": [2, "always", ["Feat", "Fix", "Refactor", "Design", "Chore", "Hotfix"]],
-    "subject-max-length": [2, "always", 50],
+    "header-max-length": [2, "always", 50],
     "body-leading-blank": [2, "always"],
   },
 };

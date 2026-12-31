@@ -3,6 +3,7 @@ package com.aigo.edusto.analysis;
 import com.aigo.edusto.global.error.ApiException;
 import com.aigo.edusto.global.error.ErrorCode;
 import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.function.Function;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -14,7 +15,11 @@ import org.springframework.web.client.RestClientException;
 @Component
 public class AnalysisClient {
 
+    /** 분석·보고서 요청용. */
     private final RestClient client;
+
+    /** 상태 확인용. 응답 제한 시간이 짧습니다. */
+    private final RestClient healthClient;
 
     public AnalysisClient(RestClient.Builder builder, AnalysisProperties properties) {
         // 분석 서버(uvicorn)가 HTTP/2 업그레이드 요청을 지원하지 않아 1.1로 고정합니다.
@@ -23,19 +28,26 @@ public class AnalysisClient {
                         .version(HttpClient.Version.HTTP_1_1)
                         .connectTimeout(properties.connectTimeout())
                         .build();
+        RestClient.Builder base = builder.baseUrl(properties.baseUrl());
+        this.client = build(base, http, properties.readTimeout());
+        this.healthClient = build(base, http, properties.healthTimeout());
+    }
+
+    private static RestClient build(
+            RestClient.Builder base, HttpClient http, Duration readTimeout) {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(properties.readTimeout());
-        this.client = builder.baseUrl(properties.baseUrl()).requestFactory(factory).build();
+        factory.setReadTimeout(readTimeout);
+        return base.clone().requestFactory(factory).build();
     }
 
     /** 분석 서버가 응답하지 않으면 예외를 던집니다. */
     public void checkHealth() {
-        call(c -> c.get().uri("/health").retrieve().toBodilessEntity());
+        call(healthClient, c -> c.get().uri("/health").retrieve().toBodilessEntity());
     }
 
-    private <T> T call(Function<RestClient, T> request) {
+    private <T> T call(RestClient target, Function<RestClient, T> request) {
         try {
-            return request.apply(client);
+            return request.apply(target);
         } catch (ResourceAccessException e) {
             throw new ApiException(ErrorCode.ANALYSIS_UNAVAILABLE, e);
         } catch (RestClientException e) {

@@ -11,4 +11,5 @@ import org.springframework.validation.annotation.Validated;
 public record AnalysisProperties(
         @NotBlank String baseUrl,
         @NotNull Duration connectTimeout,
-        @NotNull Duration readTimeout) {}
+        @NotNull Duration readTimeout,
+        @NotNull Duration healthTimeout) {}
