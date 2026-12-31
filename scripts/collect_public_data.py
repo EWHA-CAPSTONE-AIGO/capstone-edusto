@@ -271,7 +271,7 @@ def cmd_kosis(a):
 
 # ---------------------------------------------------------------- 요약 (manifest)
 DATE_HINTS = ("date", "time", "ymd", "transaction_date", "membership_expire_date", "year",
-              "prd_de")  # prd_de: KOSIS 수록 시점
+              "prd_de", "quarter_end", "period")  # prd_de: KOSIS 수록 시점
 
 
 def _num(v: str) -> float | None:
