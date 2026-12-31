@@ -230,7 +230,7 @@ def cmd_neis(a):
                              r.get(f"{g}_GRADE_EVENT_YN", "") or "" for g in
                              ("ONE", "TW", "THREE", "FR", "FIV", "SIX"))})
         time.sleep(0.2)
-    write_csv(RAW / "neis" / f"school_schedule_{a.region}_{a.kind}.csv", rows)
+    write_csv(RAW / "neis" / f"school_schedule_{a.region}_{a.kind}{'_' + a.tag if a.tag else ''}.csv", rows)
     print("  다음 단계: event 이름에 '방학', '개학', '고사', '시험'이 들어간 날짜를 월별로 세면 계절성 변수가 됩니다.")
 
 
@@ -332,6 +332,7 @@ def main():
     n.add_argument("--schools", type=int, default=20)
     n.add_argument("--from", dest="from_", default="20250301")
     n.add_argument("--to", default="20260228")
+    n.add_argument("--tag", default="", help="파일 이름 뒤에 붙일 학년도 (예: 2024). 비우면 기존 파일을 덮어씀")
     e = sub.add_parser("ecos")
     e.add_argument("--stat", default="817Y002"); e.add_argument("--item", default="010200000")
     e.add_argument("--from", dest="from_", default="20200101"); e.add_argument("--to", default="20261115")
