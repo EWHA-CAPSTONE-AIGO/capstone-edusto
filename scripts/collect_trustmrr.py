@@ -91,9 +91,10 @@ def main() -> None:
         if data is None:
             res = fetch(key, page)
             data = {"rows": [flatten(d) for d in res["data"]], "meta": res["meta"]}
-            tmp = path.with_suffix(".tmp")  # 쓰다가 끊겨도 반쪽 파일이 캐시로 남지 않게 합니다
-            tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-            tmp.replace(path)
+            if not a.test:  # 키 확인용 응답은 저장하지 않습니다. 받은 시점이 다른 쪽이 섞이면 회사가 빠질 수 있습니다
+                tmp = path.with_suffix(".tmp")  # 쓰다가 끊겨도 반쪽 파일이 캐시로 남지 않게 합니다
+                tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                tmp.replace(path)
             if not a.test and data["meta"]["hasMore"]:
                 time.sleep(WAIT)
         total = data["meta"]["total"]

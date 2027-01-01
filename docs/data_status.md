@@ -52,7 +52,7 @@
 - **쓰는 곳:** 모의데이터의 환불률·환불 시점·재구매율, F1 환불 연결 시험, C 유형 구매 패턴.
 - **구조:** `EdNet-KT4.zip` 1.1GB(풀지 않고 읽음), 여기서 뽑은 `payments_events.csv` 28,312행(결제 26,583 / 환불 1,126 / 쿠폰 603).
 - **주요 열:** `user_id`, `timestamp`(밀리초), `action_type`(pay·refund·enroll_coupon), `item_id`(이용권).
-- **알게 된 것:** 환불률 4.2%, 환불까지 중앙값 3.2일(7일 안 69%), 첫 이용권 종료 뒤 90일까지 다시 산 비율 10.6%(끝난 뒤 9.0%, 끝나기 전 연장 1.6%).
+- **알게 된 것:** 환불률 4.2%, 환불까지 중앙값 3.2일(7일 안 69%), 첫 이용권 종료 뒤 90일까지 다시 산 비율 10.6%(끝난 뒤에 산 사람 9.0%, 끝나기 전에 연장한 사람 1.6%, 둘 다 한 사람 0.1%).
 - **주의:** CC BY-NC 4.0, 비상업 연구용. `timestamp`는 원본에서 일정하게 옮긴 값이라 날짜로 쓰지 않고 간격만 봅니다. 스크립트 `scripts/extract_ednet_payments.py`.
 
 ### OULAD (`data/raw/oulad/`)
@@ -210,6 +210,7 @@
 - 폴더를 "링크가 있는 모든 사용자"로 열지 않습니다.
 - `.env`(API 키)는 올리지 않습니다. 키는 각자 발급받습니다.
 - 받은 뒤 `python3 scripts/collect_public_data.py summarize`를 돌리고 `git diff data/manifest.csv`로 비교합니다. 이 명령은 지금 있는 파일만 세어 `manifest.csv`를 덮어쓰므로, 줄이 사라졌으면 그 파일을 못 받은 것입니다. `summarized_at`(만든 시각)만 다르면 정상이고, 확인한 뒤 `git checkout data/manifest.csv`로 되돌립니다.
+- 이 비교에는 CSV만 나옵니다. 압축 파일, PDF, 엑셀, 그림과 `data/interim/`은 따로 봅니다. `data/raw/`는 4.4GB에 CSV 91개와 그 밖의 파일 824개, `data/interim/`은 CSV 3개입니다. `data/raw/ednet/EdNet-KT4.zip`(1.1GB)이 있는지도 확인합니다.
 
 받기 전에 팀원이 직접 해 둘 것:
 

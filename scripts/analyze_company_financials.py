@@ -25,6 +25,8 @@ def num(x: str) -> float | None:
 
 
 def quartiles(v: list[float]) -> str:
+    if not v:
+        return "자료 없음"
     v = sorted(v)
     out = []
     for p in (0.25, 0.5, 0.75):
