@@ -52,7 +52,7 @@
 - **쓰는 곳:** 모의데이터의 환불률·환불 시점·재구매율, F1 환불 연결 시험, C 유형 구매 패턴.
 - **구조:** `EdNet-KT4.zip` 1.1GB(풀지 않고 읽음), 여기서 뽑은 `payments_events.csv` 28,312행(결제 26,583 / 환불 1,126 / 쿠폰 603).
 - **주요 열:** `user_id`, `timestamp`(밀리초), `action_type`(pay·refund·enroll_coupon), `item_id`(이용권).
-- **알게 된 것:** 환불률 4.2%, 환불까지 중앙값 3.2일(7일 안 69%), 첫 이용권 종료 뒤 90일 안 재구매 10.6%.
+- **알게 된 것:** 환불률 4.2%, 환불까지 중앙값 3.2일(7일 안 69%), 첫 이용권 종료 뒤 90일까지 다시 산 비율 10.6%(끝난 뒤 9.0%, 끝나기 전 연장 1.6%).
 - **주의:** CC BY-NC 4.0, 비상업 연구용. `timestamp`는 원본에서 일정하게 옮긴 값이라 날짜로 쓰지 않고 간격만 봅니다. 스크립트 `scripts/extract_ednet_payments.py`.
 
 ### OULAD (`data/raw/oulad/`)
@@ -141,7 +141,7 @@
 - **쓰는 곳:** 유형별 계절성 대조, 모의 기업의 성장률·선수수익·환불부채 범위.
 - **구조:** `edu_quarterly_revenue.csv` 112행(7개사, 2023 1분기~2026 3분기), `edu_annual_financials.csv` 493행(58곳, 2013~2026), `documents/` 공시 원문.
 - **주요 열:** 분기 `company`, `year`, `quarter`, `revenue_krw`, `fs_div` / 연간 `revenue`, `operating_income`, `net_income`, `cash`, `deferred_revenue`, `advances` 등과 전년 값.
-- **가공 결과:** `data/interim/opendart_seasonality.csv`(회사별 분기 매출 비중과 진폭).
+- **가공 결과:** `data/interim/opendart_seasonality.csv`(회사별 분기 매출 비중과 진폭). 유형별 성장률·영업이익률 분포는 `scripts/analyze_company_financials.py`.
 
 ### 금융위원회 기업 재무정보 (`data/raw/fsc/`)
 - **무엇:** 상장하지 않은 작은 교육 기업의 요약 재무.
@@ -193,9 +193,9 @@
 ## 커밋되는 정리 파일
 | 파일 | 내용 | 열 |
 | --- | --- | --- |
-| `data/reference/benchmarks.csv` | 갱신율·환불률·이탈률·신규 비율 참고 범위 17줄 | `metric`, `segment`, `low`, `mid`, `high`, `unit`, `basis`, `source`, `url`, `checked` |
+| `data/reference/benchmarks.csv` | 갱신율·환불률·이탈률·신규 비율 참고 범위 18줄 | `metric`, `segment`, `low`, `mid`, `high`, `unit`, `basis`, `source`, `url`, `checked` |
 | `data/reference/exam_stats.csv` | 수능·9급 지원자 수 | 위 "시험 통계" 참고 |
-| `data/manifest.csv` | 파일별 행 수와 기간 90줄 | `file`, `rows`, `period_column`, `from`, `to`, `summarized_at` |
+| `data/manifest.csv` | 파일별 행 수와 기간 91줄 | `file`, `rows`, `period_column`, `from`, `to`, `summarized_at` |
 
 ## 아직 없는 것
 - 실제 결제대행사 정산 파일(취소 금액의 부호, 부분 취소 수수료). `docs/refund_settlement_rules.md`
@@ -209,7 +209,7 @@
 - 폴더 주소는 노션 "데이터셋" 페이지 맨 위에 있습니다. 이 저장소는 공개라서 주소를 적지 않습니다.
 - 폴더를 "링크가 있는 모든 사용자"로 열지 않습니다.
 - `.env`(API 키)는 올리지 않습니다. 키는 각자 발급받습니다.
-- 받은 뒤 `python3 scripts/collect_public_data.py summarize`를 돌려 `data/manifest.csv`의 행 수와 같은지 확인합니다.
+- 받은 뒤 `python3 scripts/collect_public_data.py summarize`를 돌리고 `git diff data/manifest.csv`로 비교합니다. 이 명령은 지금 있는 파일만 세어 `manifest.csv`를 덮어쓰므로, 줄이 사라졌으면 그 파일을 못 받은 것입니다. `summarized_at`(만든 시각)만 다르면 정상이고, 확인한 뒤 `git checkout data/manifest.csv`로 되돌립니다.
 
 받기 전에 팀원이 직접 해 둘 것:
 

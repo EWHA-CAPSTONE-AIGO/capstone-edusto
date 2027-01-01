@@ -71,16 +71,6 @@ def fsc_year(key: str, year: int) -> list[dict]:
 
 def dart_companies(key: str, extra: set[str]) -> list[dict]:
     path = OUT / "dart_edu_companies.csv"
-    if path.exists():
-        with path.open(encoding="utf-8-sig") as f:
-            return list(csv.DictReader(f))
-    xml = zipfile.ZipFile(io.BytesIO(get(DART + "corpCode.xml", {"crtfc_key": key}))).read("CORPCODE.xml")
-    codes = [
-        c.findtext("corp_code")
-        for c in ET.fromstring(xml).iter("list")
-        if c.findtext("corp_code") in extra or NAME.search(c.findtext("corp_name") or "")
-    ]
-    print(f"  교육 관련 이름: {len(codes)}곳")
 
     def info(code: str) -> dict:
         d = json.loads(get(DART + "company.json", {"crtfc_key": key, "corp_code": code}))
@@ -88,6 +78,25 @@ def dart_companies(key: str, extra: set[str]) -> list[dict]:
             return {"corp_code": code, "status": d.get("status")}
         return {k: d.get(k, "") for k in ("status", "corp_code", "corp_name", "jurir_no", "induty_code", "est_dt")}
 
+    if path.exists():
+        with path.open(encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        # 지난번에 조회가 실패한 기업만 다시 조회합니다
+        failed = [r["corp_code"] for r in rows if r.get("status") != "000"]
+        if failed:
+            with ThreadPoolExecutor(6) as pool:
+                again = dict(zip(failed, pool.map(info, failed), strict=True))
+            rows = [again.get(r["corp_code"], r) if r.get("status") != "000" else r for r in rows]
+            write_csv(path, rows)
+            print(f"  실패했던 {len(failed)}곳 다시 조회: {sum(r.get('status') == '000' for r in again.values())}곳 성공")
+        return rows
+    xml = zipfile.ZipFile(io.BytesIO(get(DART + "corpCode.xml", {"crtfc_key": key}))).read("CORPCODE.xml")
+    codes = [
+        c.findtext("corp_code")
+        for c in ET.fromstring(xml).iter("list")
+        if c.findtext("corp_code") in extra or NAME.search(c.findtext("corp_name") or "")
+    ]
+    print(f"  교육 관련 이름: {len(codes)}곳")
     with ThreadPoolExecutor(6) as pool:
         rows = list(pool.map(info, codes))
     write_csv(path, rows)

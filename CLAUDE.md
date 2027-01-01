@@ -75,6 +75,10 @@ scripts/             # 수집·변환 스크립트
 - `data/raw`, `data/interim`, `.env`는 `.gitignore`에 넣습니다. 대용량 원본은 커밋하지 않습니다.
 - 라이선스: EdNet은 CC BY-NC 4.0(연구용). KKBox는 Kaggle 대회 규칙, Mendeley 사본은 CC BY 4.0(단 잘린 사본, `docs/data_plan.md` 참고), OULAD는 CC BY 4.0. KDD Cup 2015는 이용 조건을 확인한 뒤 씁니다.
 
+### 데이터 관련 결정
+- **F1 입력 CSV는 v1입니다.** (2026-12-31) 환불을 원래 결제와 잇는 `original_record_id`와 정산 수수료 `settlement_fee`(선택)를 넣었습니다. 출처 등급과 사업 유형은 파일 전체에 같은 값이라 행마다 적지 않고 업로드할 때 한 번 고릅니다. 열 정의는 `docs/data_plan.md` 2절.
+- **모의데이터 설정에 쓰지 않고 검증용으로 남긴 기업이 두 곳 있습니다.** (2026-12-31) 만들 때 본 자료로 다시 검증하지 않기 위해서입니다. 설정 근거가 되는 분포를 계산할 때도 뺍니다. 목록은 `docs/company_data.md`.
+
 ## 작업 방식
 - 주석·문서·커밋 메시지는 한국어로 씁니다.
 - 브랜치·커밋·PR은 `docs/convention.md`를 따릅니다. 브랜치 `feature/#이슈번호-페이지-작업설명-타입`, 커밋 `타입: 작업 내용 [#이슈번호]`, `feature/*` → `develop` → `main` 순서로 PR 병합합니다. 기본 브랜치는 `develop`, `main`은 배포용이며 둘 다 직접 push하지 않습니다.

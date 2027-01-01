@@ -20,12 +20,15 @@
 ### 우리 템플릿과 대응
 | 토스 정산 항목 | 뜻 | 템플릿 v1 |
 | --- | --- | --- |
-| `paymentKey`, `transactionKey` | 결제 / 승인·취소 거래마다 다른 번호 | `original_record_id`, `record_id` |
+| `transactionKey` | 승인·취소 거래마다 다른 번호 | `record_id` |
+| `paymentKey` | 결제 한 건의 번호. 승인과 그 취소들이 같은 값을 가짐 | 열 없음. 취소 행의 `original_record_id`를 채울 때만 씀 |
 | `amount` | 결제 금액 | `paid_amount` |
 | `supplyAmount`, `vat` | 결제 **수수료**의 공급가액과 부가세 | `settlement_fee` (둘의 합) |
 | `payOutAmount` | 결제 금액에서 수수료를 뺀 지급 금액 | `settlement_amount` |
 | `soldDate` | 정산 기준이 되는 매출일 | 없음 |
 | `paidOutDate` | 실제 지급일 | `settlement_date` |
+
+`original_record_id`에는 `paymentKey`를 그대로 넣지 않습니다. 같은 `paymentKey`를 가진 **승인 거래의 `transactionKey`**를 찾아 넣습니다. 예를 들어 결제 `paymentKey=P`의 승인이 `T1`, 취소가 `T2`이면 취소 행은 `record_id=T2`, `original_record_id=T1`입니다.
 
 ### 수수료 (공개 요율, 부가세 10% 별도)
 | 결제수단 | 요율 | 취소하면 원거래 수수료 |
@@ -54,7 +57,9 @@ F1은 이 네 가지로 설명되면 "설명 가능", 나머지는 "미해결"�
 | 네이버페이 | 정산한 뒤에 난 취소는 정산 내역에 음수로 들어갑니다. 취소와 공제가 받을 돈보다 크면 '마이너스 충전금'이 되고 다음 정산에서 상계됩니다 |
 
 - 네 곳 모두 **취소를 원결제와 다른 행으로 적고 원결제 번호로 잇습니다.** 모의데이터도 취소를 `original_record_id`가 원결제를 가리키는 별도 행으로 만듭니다.
-- 부호는 서비스마다 다릅니다. 모의데이터는 토스페이처럼 취소 금액을 음수로, 돌려받는 수수료를 반대 부호로 적습니다. (가정) F1은 부호만 믿지 않고 거래 구분 열도 함께 봅니다.
+- 부호는 서비스마다 다릅니다. F1은 부호만 믿지 않고 거래 구분 열도 함께 봅니다.
+- **원본의 수수료 부호와 템플릿 v1의 부호는 다릅니다.** 토스페이 원본은 뗀 수수료가 음수, 돌려받은 수수료가 양수입니다. v1은 반대로 뗀 수수료가 양수, 돌려받은 수수료가 음수입니다(`docs/data_plan.md` 2절). 토스페이 자료를 v1로 옮길 때는 수수료와 부가세를 더한 뒤 부호를 뒤집습니다.
+- 모의데이터는 v1 부호로 만듭니다. 취소 금액은 음수, 돌려받은 수수료도 음수입니다. 예시 파일의 환불 행은 `paid_amount` -48,000, `settlement_fee` -1,795, `settlement_amount` -46,205이고 검산식 `paid_amount − settlement_fee = settlement_amount`가 맞습니다.
 - 토스페이는 토스페이먼츠와 다른 서비스입니다.
 
 ### 확인하지 못한 것 TODO(확인)

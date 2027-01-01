@@ -176,8 +176,9 @@ def parse_audit(xml: str) -> dict[str, tuple[int | None, int | None]]:
                             out[key] = tuple((x or 0) + (y * k if y else 0) if x is not None or y is not None else None
                                              for x, y in zip(a, pair))
                     else:
-                        neg = -1 if key in ("operating_income", "net_income") and re.fullmatch(r"(연결)?(영업|당기순)손실", name) else 1
-                        out[key] = tuple(None if v is None else v * k * neg for v in pair)
+                        # '영업손실' 행은 10, (10), -10 어느 쪽으로 적혀 있어도 손실이므로 음수로 맞춘다
+                        loss = key in ("operating_income", "net_income") and re.fullmatch(r"(연결)?(영업|당기순)손실", name)
+                        out[key] = tuple(None if v is None else (-abs(v) if loss else v) * k for v in pair)
     return out
 
 

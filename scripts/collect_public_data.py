@@ -98,7 +98,9 @@ def http_get(url: str, params: dict | None = None, retries: int = 3) -> bytes:
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(1.5 * (i + 1))
-    raise RuntimeError(f"요청 실패: {url[:120]}... ({last})")
+    # 주소에는 인증키가 들어 있어 호스트만 남깁니다
+    kind = f"HTTP {last.code}" if isinstance(last, urllib.error.HTTPError) else type(last).__name__
+    raise RuntimeError(f"요청 실패: {urllib.parse.urlsplit(url).netloc} ({kind})")
 
 
 def need_key(name: str) -> str:

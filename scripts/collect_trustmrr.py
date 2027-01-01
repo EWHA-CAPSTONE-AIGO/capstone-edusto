@@ -82,12 +82,18 @@ def main() -> None:
     rows, page, total = {}, 1, 0
     while True:
         path = pages / f"{page:03d}.json"
-        if path.exists():
-            data = json.loads(path.read_text(encoding="utf-8"))
-        else:
+        data = None
+        if path.exists() and not a.test:  # --test는 키를 확인하려는 것이라 항상 새로 받습니다
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                print(f"  {path.name}이 깨져 있어 다시 받습니다")
+        if data is None:
             res = fetch(key, page)
             data = {"rows": [flatten(d) for d in res["data"]], "meta": res["meta"]}
-            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            tmp = path.with_suffix(".tmp")  # 쓰다가 끊겨도 반쪽 파일이 캐시로 남지 않게 합니다
+            tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(path)
             if not a.test and data["meta"]["hasMore"]:
                 time.sleep(WAIT)
         total = data["meta"]["total"]

@@ -18,12 +18,14 @@ RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 DAY = 86_400_000  # 밀리초
 
 
-def share(paid: pl.LazyFrame) -> pl.DataFrame:
-    """user, period 열을 받아 기간별 결제자 수와 첫 결제자 비율을 돌려줍니다."""
-    paid = paid.unique()
+def share(paid: pl.LazyFrame, subset: pl.LazyFrame | None = None) -> pl.DataFrame:
+    """user, period 열을 받아 기간별 결제자 수와 첫 결제자 비율을 돌려줍니다.
+
+    첫 결제 시점은 항상 paid 전체에서 구합니다. subset을 주면 그 결제자만 셉니다.
+    """
     first = paid.group_by("user").agg(pl.col("period").min().alias("first"))
     return (
-        paid.join(first, on="user")
+        (paid if subset is None else subset).unique().join(first, on="user")
         .group_by("period")
         .agg(pl.len().alias("payers"), (pl.col("period") == pl.col("first")).sum().alias("new"))
         .with_columns((pl.col("new") / pl.col("payers") * 100).round(1).alias("new_pct"))
@@ -41,19 +43,19 @@ def report(name: str, df: pl.DataFrame) -> None:
 
 def kkbox() -> None:
     files = [RAW / "kkbox" / n for n in ("transactions.csv", "transactions_v2.csv")]
-    tx = pl.concat([pl.scan_csv(f) for f in files if f.exists()])
-    paid = tx.filter((pl.col("actual_amount_paid") > 0) & (pl.col("is_cancel") == 0)).select(
-        pl.col("msno").alias("user"), (pl.col("transaction_date") // 100).alias("period")
+    # 2015년부터의 이력이 없으면 예전에 결제한 사람이 신규로 잡히므로 멈춥니다
+    if not files[0].exists():
+        raise SystemExit(f"[중단] {files[0]} 가 없습니다. 전체 이력 없이는 첫 결제를 알 수 없습니다.")
+    tx = pl.concat([pl.scan_csv(f) for f in files if f.exists()]).filter(
+        (pl.col("actual_amount_paid") > 0) & (pl.col("is_cancel") == 0)
     )
+    cols = (pl.col("msno").alias("user"), (pl.col("transaction_date") // 100).alias("period"))
+    paid = tx.select(*cols)
     df = share(paid)
     print(f"[KKBox] 전체 기간 {df['period'].min()}~{df['period'].max()}")
     report("KKBox 2016-01~2016-12", df.filter(pl.col("period").is_between(201601, 201612)))
     report("KKBox 2016-12~2017-02 (표본 치우침이 가장 작음)", df.filter(pl.col("period").is_between(201612, 201702)))
-    auto = share(
-        tx.filter((pl.col("actual_amount_paid") > 0) & (pl.col("is_cancel") == 0) & (pl.col("is_auto_renew") == 1)).select(
-            pl.col("msno").alias("user"), (pl.col("transaction_date") // 100).alias("period")
-        )
-    )
+    auto = share(paid, tx.filter(pl.col("is_auto_renew") == 1).select(*cols))
     report("KKBox 자동 갱신 결제만 2016-12~2017-02", auto.filter(pl.col("period").is_between(201612, 201702)))
 
 

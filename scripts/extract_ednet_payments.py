@@ -60,7 +60,7 @@ def summarize(rows: list[list[str]]) -> None:
             events[user].append((int(ts) / DAY, action, item))
     pays = sum(a == "pay" for e in events.values() for _, a, _ in e)
     end = max(t for e in events.values() for t, _, _ in e)
-    lags, orphan, buyers, again = [], 0, 0, 0
+    lags, orphan, buyers, again, after = [], 0, 0, 0, 0
     for e in events.values():
         kept = defaultdict(list)
         for t, action, item in sorted(e):
@@ -74,13 +74,16 @@ def summarize(rows: list[list[str]]) -> None:
         # 첫 이용권이 끝나고 90일 뒤까지 지켜볼 수 있는 사람만 셉니다.
         if passes and sum(passes[0]) + 90 <= end:
             buyers += 1
+            # again: 첫 구매 하루 뒤부터(종료 전 연장 포함), after: 첫 이용권이 끝난 뒤에 산 경우만
             again += any(passes[0][0] + 1 < t <= sum(passes[0]) + 90 for t, _ in passes[1:])
+            after += any(sum(passes[0]) < t <= sum(passes[0]) + 90 for t, _ in passes[1:])
     lags.sort()
     q = lambda p: lags[int(p * (len(lags) - 1))]
     print(f"환불률 {(len(lags) + orphan) / pays:.1%} (결제 {pays:,}건), 원래 결제를 못 찾은 환불 {orphan}건")
     print(f"환불까지 걸린 날: 25% {q(.25):.1f}, 중앙값 {q(.5):.1f}, 75% {q(.75):.1f}, 90% {q(.9):.1f}, "
           f"7일 안 {sum(x <= 7 for x in lags) / len(lags):.0%}")
-    print(f"첫 이용권이 끝나고 90일 안에 다시 산 비율 {again / buyers:.1%} ({buyers:,}명)")
+    print(f"첫 이용권 종료 뒤 90일까지 다시 산 비율 {again / buyers:.1%} ({buyers:,}명, 종료 전 연장 포함)")
+    print(f"  그중 첫 이용권이 끝난 뒤에 산 비율 {after / buyers:.1%}, 끝나기 전에 연장한 비율 {(again - after) / buyers:.1%}")
 
 
 def main() -> None:

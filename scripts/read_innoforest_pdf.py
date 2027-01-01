@@ -150,7 +150,7 @@ def main() -> None:
             compare(f"월간 {name}", got, v["table"][name], top)
         # 표에 정확한 건수가 있으면(1만 미만) 그래프에서 읽은 값 대신 쓴다
         exact = v["table"]["transactions"]
-        tx[-6:] = [w if w < 10000 else g for g, w in zip(tx[-6:], exact)]
+        tx[-6:] = [w if w is not None and w < 10000 else g for g, w in zip(tx[-6:], exact)]
         monthly += [(c, v["type"], *r) for r in zip(ms, tx, am, vi)]
 
         w = chart(img["week"], 12)
