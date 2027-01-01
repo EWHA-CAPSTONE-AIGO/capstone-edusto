@@ -203,6 +203,26 @@
 - 특정 서비스를 떠난 비율. 패널조사는 "인강을 아예 그만둔 비율"만 보여 줍니다
 - 실제 교육 기업의 익명 결제 내역. 교수·멘토 소개가 필요합니다
 
+## 팀원이 받는 방법
+원본은 git에 없습니다. **팀 계정 구글 드라이브의 `EduSTO-data` 폴더**에 `raw`와 `interim`이 올라가 있습니다. 팀 계정으로 로그인해 받아서 저장소의 `data/raw/`, `data/interim/`에 그대로 풉니다.
+
+- 폴더 주소는 노션 "데이터셋" 페이지 맨 위에 있습니다. 이 저장소는 공개라서 주소를 적지 않습니다.
+- 폴더를 "링크가 있는 모든 사용자"로 열지 않습니다.
+- `.env`(API 키)는 올리지 않습니다. 키는 각자 발급받습니다.
+- 받은 뒤 `python3 scripts/collect_public_data.py summarize`를 돌려 `data/manifest.csv`의 행 수와 같은지 확인합니다.
+
+받기 전에 팀원이 직접 해 둘 것:
+
+| 자료 | 할 일 | 이유 |
+| --- | --- | --- |
+| KKBox | Kaggle에서 대회 규칙 동의 | 규칙에 동의한 사람만 쓰는 자료 |
+| 사교육비조사 원자료 | MDIS 가입 | 이용 조건에 동의한 사람만 쓰는 자료 |
+| 패널조사 | NYPI 데이터 아카이브 이용 동의 | 위와 같음. 비영리 목적만 |
+| EdNet | 없음 | 비상업 연구용으로만 씀 |
+| 혁신의숲, TrustMRR | 없음 | 캡스톤 안에서만 쓰고 밖으로 내보내지 않음 |
+
+최신 값이 필요하면 `.env`에 키를 넣고 `scripts/collect_public_data.py`, `collect_company_data.py`, `collect_small_company_data.py`로 다시 받을 수 있습니다.
+
 ## 이용 조건
 - KKBox는 WSDM 대회 규칙, OULAD와 Online Retail II는 CC BY 4.0, EdNet은 CC BY-NC 4.0입니다.
 - KOSIS·ECOS·NEIS·OpenDART는 출처를 표기합니다. 상업적 이용 허용 범위는 TODO(확인).
