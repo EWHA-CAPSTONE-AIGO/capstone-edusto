@@ -13,3 +13,5 @@ metric,segment,low,mid,high,unit,basis,source,url,checked
 월 구독 이탈률,전체 1608곳(해외),5.7,11.9,22.1,%,하위 25%·중앙값·상위 25%. 구독 20건 이상,TrustMRR 2026-12,https://trustmrr.com/saas-churn-rate,원문 확인 2026-12-31
 환불률,토익 학습 앱 이용권(국내 EdNet KT4),,4.2,,%,환불 건수 ÷ 결제 건수(결제 26583건),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
 첫 이용권 종료 뒤 90일 안 재구매율,토익 학습 앱 이용권(국내 EdNet KT4),,10.6,,%,재구매자 ÷ 첫 이용권 구매자(11747명),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
+그달 결제자 중 첫 결제자 비율,월 구독(대만 음악 KKBox),3.5,4.8,8.0,%,2016년 12개월의 하위 10%·중앙값·상위 10%. 대회용 표본,KKBox WSDM 2018,https://www.kaggle.com/c/kkbox-churn-prediction-challenge,원자료 계산 2027-01-01
+그달 결제자 중 첫 결제자 비율,토익 학습 앱 이용권(국내 EdNet KT4),70.9,76.2,84.1,%,30일 묶음 4개의 하위 10%·중앙값·상위 10%(결제자 6301명),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01

@@ -45,8 +45,20 @@
 
 F1은 이 네 가지로 설명되면 "설명 가능", 나머지는 "미해결"로 나눕니다.
 
+### 정산 내역에서 취소가 보이는 모양 (2027-01-01 확인)
+| 서비스 | 취소가 적히는 방식 |
+| --- | --- |
+| 토스페이 정산 상세 | 거래 유형이 `PAY`(결제)와 `REFUND`(환불)로 나뉩니다. 부분 환불도 건마다 번호가 따로 나옵니다. 금액은 결제가 양수, 환불이 음수입니다. 수수료와 부가세는 부과할 때 음수, 환불할 때 양수입니다. 환불 건의 `payToken`은 원결제와 같습니다 |
+| 토스페이먼츠 | 승인·취소·부분 취소마다 거래 정보가 따로 만들어집니다. 정산 정보에는 취소 이력(`cancel`)이 붙습니다. 취소 금액의 부호는 문서에 없습니다 |
+| 포트원 거래대사 | 거래 구분이 승인, 취소, 부분취소, 기타취소, 정산후보정으로 나뉩니다. 정산 금액 = 승인 금액 − 취소 금액 − 부분 취소 금액 − 수수료 − 수수료 부가세 |
+| 네이버페이 | 정산한 뒤에 난 취소는 정산 내역에 음수로 들어갑니다. 취소와 공제가 받을 돈보다 크면 '마이너스 충전금'이 되고 다음 정산에서 상계됩니다 |
+
+- 네 곳 모두 **취소를 원결제와 다른 행으로 적고 원결제 번호로 잇습니다.** 모의데이터도 취소를 `original_record_id`가 원결제를 가리키는 별도 행으로 만듭니다.
+- 부호는 서비스마다 다릅니다. 모의데이터는 토스페이처럼 취소 금액을 음수로, 돌려받는 수수료를 반대 부호로 적습니다. (가정) F1은 부호만 믿지 않고 거래 구분 열도 함께 봅니다.
+- 토스페이는 토스페이먼츠와 다른 서비스입니다.
+
 ### 확인하지 못한 것 TODO(확인)
-- 정산 내역에서 취소가 별도 음수 행으로 나오는지, 부분취소 수수료를 어떻게 계산하는지
+- 토스페이먼츠 정산 파일에서 취소 금액의 부호, 부분 취소 때 수수료를 어떻게 계산하는지. 실제 정산 엑셀 한 장이 있으면 확인할 수 있습니다
 - 결제수단별 정산 주기. 토스페이먼츠 용어 안내에는 "최소 일주일"이고 계약에 따라 다르다고만 나옵니다. 모의데이터는 영업일 기준 5일로 가정합니다
 
 ## 3. 학사 자료
@@ -57,3 +69,6 @@ F1은 이 네 가지로 설명되면 "설명 가능", 나머지는 "미해결"�
 - [1] 찾기쉬운 생활법령정보, [교습비 등 징수](https://www.easylaw.go.kr/CSA/template/hwp/csm/1140/2-3-2-9/parsed/content.view.html)
 - [2] 찾기쉬운 생활법령정보, [이러닝 이용료 환급](https://www.easylaw.go.kr/CSA/template/hwp/csm/631/5-2-2-20/parsed/content.view.html)
 - 토스페이먼츠: [정산 객체](https://docs.tosspayments.com/reference#정산), [정산 용어](https://docs.tosspayments.com/resources/glossary/settlement), [수수료](https://www.tosspayments.com/about/fee), [결제수단별 취소](https://www.tosspayments.com/blog/articles/53695), [마이너스 정산액](https://www.tosspayments.com/blog/articles/53687)
+- 토스페이: [정산 상세](https://docs-pay.toss.im/reference/settlement/detail)
+- 포트원: [PG 거래대사](https://developers.portone.io/opi/ko/etc/recon)
+- 네이버페이: [주문형 정산관리 안내](https://campaign-cdn.pstatic.net/nfs/commonParam/naverpayguide_files/20231110114543_56da57792a3490f0bf40fda8f2e67faa.pdf) 5쪽, 11쪽
