@@ -25,33 +25,52 @@
 | 16 | 듀오링고 분기 공시 | SEC 8-K 주주서한 | 없음 | D 비교 기준 | D | 낮음 |
 | 17 | 투자계약증권 증권신고서 사례 | DART 공시 검색 | 없음 | F6 항목 구성 | 공통 | 낮음 |
 
+**확보 현황 (2027-01-01)**
+| 상태 | 번호 | 메모 |
+| --- | --- | --- |
+| 받음 | 1, 3, 4, 5, 7, 8, 11 | 8번은 교육통계서비스 대신 KOSIS 기관 334, `DT_1963003_002`~`_004`. 초등은 학년별 값이 없음 |
+| 받음 | 9 수능 지원 현황 | 2025~2027학년도, `data/reference/exam_stats.csv`. 언론 기사로 확인. 6월 모의평가는 2027학년도만 있음. TODO(확인): 평가원 원문과 대조 |
+| 받음 | 13 9급 공채 | 2023~2026년, `data/reference/exam_stats.csv`. 인사혁신처 보도자료 |
+| 받음 | 14 평생학습 참여율 | 2015~2025년, KOSIS 기관 334, `DT_33409N_001`·`_003`·`_004`·`_005` |
+| 받음 | 16 듀오링고 분기 실적 | `data/raw/sec/edu_quarterly.csv`. 유료 구독자 수는 아직 없음 |
+| 받음 | 17 투자계약증권 증권신고서 | 회사 6곳의 최근 신고서 원문, `data/raw/opendart/investment_contract/`. F6 목차에 참고 |
+| 대체 | 2 | 1번 원본으로 대체 |
+| 받음 | 6 EdNet KT4 | 압축 그대로 둠(1.1GB). 결제·환불·쿠폰 28,312행만 `scripts/extract_ednet_payments.py`로 뽑음 |
+| 받음 | 12 Q-Net 시험일정 | 2027년 83건(국가기술 59, 과정평가형 1, 일학습병행 1, 국가전문 22), `collect_public_data.py qnet`. 2023~2026년은 빈 결과라 지난 일정은 없음. 종목 목록은 받지 않음 |
+| 받음 | 15 앱마켓 지표 | 구글 플레이 앱 6개의 평점·리뷰 수·다운로드 구간을 2027-01-01에 화면에서 직접 보고 적음. `data/raw/appmarket/`. 구글 약관이 남의 콘텐츠를 긁는 행위를 이용 정지 사유로 들어 자동 수집은 하지 않음. 한 시점의 값이라 S2의 규모 비교에만 쓰고, S2를 만들 때 다시 확인 |
+| 받지 않음 | 10 KDD Cup 2015 | 대회 규칙상 과학 연구용으로만 쓸 수 있고, 파일이 바이두 공유 링크로만 제공되는데 로그인 없이는 받지 못함(2027-01-01 확인). 중도 이탈 검증은 OULAD로 대신함. |
+
 **KKBox Mendeley 사본 주의 (2026-11-16 확인)**
 - 행 수가 정확히 1,048,575(엑셀 최대 행 − 헤더)이고, msno 정렬 순서로 `ZB…`에서 끊깁니다. 소문자로 시작하는 msno 사용자가 빠져 있어 사용자 약 90.7만 명만 남습니다(Kaggle 원본 v2 1,431,009행 · 119.7만 명 대비 행 73.3%). 남은 사용자는 거래가 온전하므로 "사용자 무작위 표본"처럼 쓸 수는 있습니다.
 - transactions_v2는 원래 2017년 3월 갱신분이 중심인 파일입니다(2017-03 거래 78.4만 행). 24개월 코호트 유지율·백테스트 뼈대에는 Kaggle 원본 `transactions.csv`(2015-01-01~2017-02-28, 26개월, 21,547,746행, 2026-11-16 확보)를 씁니다. Mendeley 사본은 Kaggle 원본 `transactions_v2.csv`로 대체되어 더 쓰지 않습니다.
 - SHA-256 `926b9b15…e2ce` (Mendeley 공개 해시와 일치).
 
-## 2. F1 입력 CSV 템플릿 (초안 v0)
-결제사 내보내기 형식에 가깝게 잡았습니다. 이름은 팀에서 확정하세요.
+## 2. F1 입력 CSV 템플릿 (v1)
+예시 파일: `data/template/f1_template_v1.csv` (가상 데이터). UTF-8, 날짜는 `YYYY-MM-DD`, 금액은 원 단위 정수입니다.
 
-| 컬럼 | 타입 | 설명 |
-| --- | --- | --- |
-| record_id | str | 원천 행 ID (추적용) |
-| user_id | str | 가명 처리된 사용자 ID |
-| event_date | date | 결제·해지·환불 발생일 |
-| event_type | enum | new / renew / cancel / refund (F1이 판별, 입력은 비어 있어도 됨) |
-| plan_id | str | 요금제 |
-| plan_period_days | int | 이용 기간(일) |
-| list_price | int | 정가(원) |
-| paid_amount | int | 실결제액(원), 환불은 음수 |
-| is_auto_renew | bool | 자동 갱신 여부 |
-| expire_date | date | 이용 만료일 |
-| payment_method | str | 결제 수단 |
-| settlement_date | date | 정산일 |
-| settlement_amount | int | 정산액(원) |
-| source_grade | enum | self / witnessed_or_pg / direct_api |
-| segment | enum | A / B / C / D |
-| grade_or_course | str | 학년·과정 (A: 학년, B: 수능 연도, C: 시험 회차) |
-| stage_end_date | date | 학습 단계 종료 예정일 (D는 비움) |
+| 컬럼 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| record_id | str | O | 원천 행 ID (추적용) |
+| user_id | str | O | 가명 처리된 사용자 ID |
+| event_date | date | O | 결제·해지·환불 발생일 |
+| event_type | enum | | new / renew / cancel / refund. 비어 있으면 F1이 판별 |
+| original_record_id | str | | 환불이면 원래 결제의 `record_id` |
+| plan_id | str | O | 요금제 |
+| plan_period_days | int | O | 이용 기간(일) |
+| list_price | int | O | 정가(원) |
+| paid_amount | int | O | 실결제액(원). 환불은 음수, 해지는 0 |
+| is_auto_renew | bool | | 자동 갱신 여부 |
+| expire_date | date | O | 이용 만료일. 환불이면 환불로 이용이 끝난 날 |
+| payment_method | str | | 결제 수단 |
+| settlement_date | date | | 정산일 |
+| settlement_amount | int | | 정산액(원). 환불 정산은 음수 |
+| settlement_fee | int | | 정산 때 뗀 수수료(원, 부가세 포함). 환불로 돌려받은 수수료는 음수. 모르면 0이 아니라 비움 |
+| grade_or_course | str | | 학년·과정 (A: 학년, B: 수능 연도, C: 시험 회차) |
+| stage_end_date | date | | 학습 단계 종료 예정일 (D는 비움) |
+
+- **출처 등급**(self / witnessed_or_pg / direct_api)과 **사업 유형**(A / B / C / D)은 행마다 적지 않고 업로드할 때 한 번 고릅니다.
+- **정산 검산**: 세 값이 모두 있으면 `paid_amount − settlement_fee = settlement_amount`여야 합니다. 수수료가 비어 있으면 F1은 차이를 "수수료 추정"으로 표시합니다. 요율 근거는 `docs/refund_settlement_rules.md`.
+- **v0에서 바뀐 점**: `original_record_id`·`settlement_fee` 추가, `source_grade`·`segment` 제거. 전처리한 KKBox 표본은 v0(17열)이므로 F1에 넣기 전에 v1로 바꿔야 합니다.
 
 ## 3. 원본 → 템플릿 매핑
 
@@ -67,7 +86,7 @@
 | membership_expire_date | expire_date | |
 | is_cancel | event_type = cancel | |
 | payment_method_id | payment_method | |
-| (없음) | settlement_*, source_grade, segment, grade_or_course, stage_end_date | 교육 보정 단계에서 생성 |
+| (없음) | settlement_*, original_record_id, grade_or_course, stage_end_date | 교육 보정 단계에서 생성 |
 
 **OULAD `studentRegistration`**
 | OULAD | 템플릿 | 비고 |

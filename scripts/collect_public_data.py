@@ -10,12 +10,14 @@
   NEIS_API_KEY=...    # https://open.neis.go.kr     (인증키 신청)
   ECOS_API_KEY=...    # https://ecos.bok.or.kr/api/  (인증키 신청)
   KOSIS_API_KEY=...   # https://kosis.kr/openapi    (활용신청)
+  DATA_GO_KR_KEY=...  # https://www.data.go.kr/data/15074408/openapi.do (활용신청)
 
   # 2) 필요한 것만 실행합니다
   python collect_public_data.py dart --years 2023 2024 2025 2026
   python collect_public_data.py neis --region B10 --kind 고등학교 --schools 20 --from 20250301 --to 20260228
   python collect_public_data.py ecos --from 20200101 --to 20261115
   python collect_public_data.py kosis --org 101 --tbl <통계표ID> --prd Y --start 2015 --end 2025
+  python collect_public_data.py qnet --year 2027
   python collect_public_data.py summarize            # data/raw 아래 CSV의 행 수·기간 요약 → manifest.csv
   python collect_public_data.py manual               # 로그인/약관 동의가 필요한 데이터 안내 출력
 
@@ -96,7 +98,9 @@ def http_get(url: str, params: dict | None = None, retries: int = 3) -> bytes:
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(1.5 * (i + 1))
-    raise RuntimeError(f"요청 실패: {url[:120]}... ({last})")
+    # 주소에는 인증키가 들어 있어 호스트만 남깁니다
+    kind = f"HTTP {last.code}" if isinstance(last, urllib.error.HTTPError) else type(last).__name__
+    raise RuntimeError(f"요청 실패: {urllib.parse.urlsplit(url).netloc} ({kind})")
 
 
 def need_key(name: str) -> str:
@@ -230,7 +234,7 @@ def cmd_neis(a):
                              r.get(f"{g}_GRADE_EVENT_YN", "") or "" for g in
                              ("ONE", "TW", "THREE", "FR", "FIV", "SIX"))})
         time.sleep(0.2)
-    write_csv(RAW / "neis" / f"school_schedule_{a.region}_{a.kind}.csv", rows)
+    write_csv(RAW / "neis" / f"school_schedule_{a.region}_{a.kind}{'_' + a.tag if a.tag else ''}.csv", rows)
     print("  다음 단계: event 이름에 '방학', '개학', '고사', '시험'이 들어간 날짜를 월별로 세면 계절성 변수가 됩니다.")
 
 
@@ -244,6 +248,33 @@ def cmd_ecos(a):
     rows = [{"date": r["TIME"], "item": r.get("ITEM_NAME1"), "rate_pct": r["DATA_VALUE"]}
             for r in data.get("StatisticSearch", {}).get("row", [])]
     write_csv(RAW / "ecos" / f"rate_{a.stat}_{a.item}.csv", rows)
+
+
+# ---------------------------------------------------------------- Q-Net 시험일정
+def cmd_qnet(a):
+    # 공공데이터포털 15074408. T 국가기술 / C 과정평가형 / W 일학습병행 / S 국가전문
+    # 지난해 일정은 빈 결과가 나옵니다(2027-01-01에 2023~2026년 모두 0건).
+    key = urllib.parse.unquote(need_key("DATA_GO_KR_KEY"))
+    rows = []
+    for kind in "TCWS":
+        got, page = [], 1
+        while True:
+            # 오류 메시지에 URL 앞부분이 찍히므로 키는 맨 뒤에 둡니다.
+            res = json.loads(http_get(
+                "https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList",
+                {"numOfRows": 50, "pageNo": page, "dataFormat": "json", "implYy": a.year,
+                 "qualgbCd": kind, "serviceKey": key}))
+            if res["header"]["resultCode"] != "00":
+                sys.exit(f"[Q-Net 오류] {res['header']}")
+            body = res["body"]
+            got += body["items"]
+            if not body["items"] or len(got) >= body["totalCount"]:
+                break
+            page += 1
+        if len(got) != body["totalCount"]:
+            sys.exit(f"[중단] {kind}: {body['totalCount']}건 중 {len(got)}건만 받았습니다.")
+        rows += got
+    write_csv(RAW / "qnet" / f"exam_schedule_{a.year}.csv", rows)
 
 
 # ---------------------------------------------------------------- KOSIS
@@ -271,7 +302,7 @@ def cmd_kosis(a):
 
 # ---------------------------------------------------------------- 요약 (manifest)
 DATE_HINTS = ("date", "time", "ymd", "transaction_date", "membership_expire_date", "year",
-              "prd_de")  # prd_de: KOSIS 수록 시점
+              "prd_de", "quarter_end", "period")  # prd_de: KOSIS 수록 시점
 
 
 def _num(v: str) -> float | None:
@@ -317,7 +348,6 @@ def cmd_manual(_a):
 - EdNet KT4: https://github.com/riiid/ednet 의 KT4 링크 (CC BY-NC 4.0, 연구용) → data/raw/ednet
 - OULAD: https://archive.ics.uci.edu/dataset/349 (CC BY 4.0) → data/raw/oulad 에 압축 해제
 - KDD Cup 2015: https://data-mining.philippe-fournier-viger.com/?p=1074 → data/raw/kddcup2015
-- Q-Net: 공공데이터포털에서 '한국산업인력공단' 검색 → 활용신청(시험일정·종목 목록)
 - 교육기본통계·수능 지원 현황·9급 통계: 각 기관 누리집의 엑셀/PDF 첨부 → data/raw/stats
 받은 뒤 `python collect_public_data.py summarize` 를 실행하면 행 수·기간이 manifest.csv에 정리됩니다.""")
 
@@ -332,16 +362,18 @@ def main():
     n.add_argument("--schools", type=int, default=20)
     n.add_argument("--from", dest="from_", default="20250301")
     n.add_argument("--to", default="20260228")
+    n.add_argument("--tag", default="", help="파일 이름 뒤에 붙일 학년도 (예: 2024). 비우면 기존 파일을 덮어씀")
     e = sub.add_parser("ecos")
     e.add_argument("--stat", default="817Y002"); e.add_argument("--item", default="010200000")
     e.add_argument("--from", dest="from_", default="20200101"); e.add_argument("--to", default="20261115")
     k = sub.add_parser("kosis")
     k.add_argument("--org", required=True); k.add_argument("--tbl", required=True)
     k.add_argument("--prd", default="Y"); k.add_argument("--start", default="2015"); k.add_argument("--end", default="2025")
+    q = sub.add_parser("qnet"); q.add_argument("--year", type=int, default=2027)
     sub.add_parser("summarize"); sub.add_parser("manual")
     a = ap.parse_args()
     load_env()
-    {"dart": cmd_dart, "neis": cmd_neis, "ecos": cmd_ecos, "kosis": cmd_kosis,
+    {"dart": cmd_dart, "neis": cmd_neis, "ecos": cmd_ecos, "kosis": cmd_kosis, "qnet": cmd_qnet,
      "summarize": cmd_summarize, "manual": cmd_manual}[a.cmd](a)
 
 

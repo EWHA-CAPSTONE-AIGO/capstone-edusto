@@ -158,7 +158,7 @@ Supabase 연결과 환경 변수 등 자세한 내용은 [frontend](frontend/REA
 | [**협업 컨벤션**](docs/convention.md) | 브랜치, 커밋, PR, 이슈 규칙 |
 | [결정 기록](docs/decisions.md) | 주요 결정과 이유 |
 | [데이터 계획](docs/data_plan.md) | 데이터 출처와 매핑 |
-| [데이터 확보 현황](docs/data_status.md) | 데이터별 행 수와 기간 |
+| [데이터 확보 현황](docs/data_status.md) | 데이터별 뜻, 쓰는 곳, 파일 구조, 행 수와 기간 |
 | [KKBox 전처리 설명서](docs/kkbox_preprocessing.md) | 정제 규칙, 정의, 한계 |
 | [KKBox 열 사전](docs/kkbox_data_dictionary.md) | 전처리 결과의 열 설명 |
 

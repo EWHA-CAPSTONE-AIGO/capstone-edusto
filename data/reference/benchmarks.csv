@@ -1,0 +1,18 @@
+metric,segment,low,mid,high,unit,basis,source,url,checked
+월 구독 첫 갱신율,교육 앱(해외),48,56,66,%,하위 25%·중앙값·상위 25%,RevenueCat 2026,https://www.revenuecat.com/blog/growth/average-subscription-renewal-rates-by-app-category,원문 확인 2026-12-31
+연 구독 첫 갱신율,교육 앱(해외),17,24,32,%,하위 25%·중앙값·상위 25%,RevenueCat 2026,https://www.revenuecat.com/blog/growth/average-subscription-renewal-rates-by-app-category,원문 확인 2026-12-31
+주 구독 첫 갱신율,교육 앱(해외),51,58,65,%,하위 25%·중앙값·상위 25%,RevenueCat 2026,https://www.revenuecat.com/blog/growth/average-subscription-renewal-rates-by-app-category,원문 확인 2026-12-31
+환불률,교육 앱(해외),2.0,4.3,8.1,%,하위 25%·중앙값·상위 25%. 첫 결제 기간에 환불된 유료 구독 비율,RevenueCat 2026 p.122,https://www.revenuecat.com/state-of-subscription-apps,원문 확인 2027-01-01
+월 구독 두 번째 갱신율,교육 앱(해외),62.3,68.5,75.1,%,하위 25%·중앙값·상위 25%,RevenueCat 2026 p.198,https://www.revenuecat.com/state-of-subscription-apps,원문 확인 2027-01-01
+월 구독 세 번째 갱신율,교육 앱(해외),69.5,75.0,79.9,%,하위 25%·중앙값·상위 25%,RevenueCat 2026 p.198,https://www.revenuecat.com/state-of-subscription-apps,원문 확인 2027-01-01
+월 구독 6개월 유지율,교육 앱(해외),10.2,15.5,24.3,%,하위 25%·중앙값·상위 25%,RevenueCat 2026 p.105,https://www.revenuecat.com/state-of-subscription-apps,원문 확인 2027-01-01
+월 구독 12개월 유지율,교육 앱(해외),3.6,6.3,11.1,%,하위 25%·중앙값·상위 25%,RevenueCat 2026 p.106,https://www.revenuecat.com/state-of-subscription-apps,원문 확인 2027-01-01
+월 구독 1년 안 재가입률,교육 앱(해외),,10.8,,%,해지한 구독 중 다시 가입한 비율,RevenueCat 2026 p.133,https://www.revenuecat.com/state-of-subscription-apps,원문 확인 2027-01-01
+환불률,온라인 강의(중국 Youdao),,4.2,,%,환불액 ÷ 총 결제액(2020년),Youdao 20-F FY2020,https://www.sec.gov/Archives/edgar/data/1781753/000119312521135545/d18074d20f.htm,TODO(확인): 검색 결과로만 확인
+월 구독 이탈률,교육 서비스(해외),,10.0,,%,중앙값. 구독 20건 이상,TrustMRR 2026-12,https://trustmrr.com/saas-churn-rate,원문 확인 2026-12-31
+월 구독 이탈률,전체 1608곳(해외),5.7,11.9,22.1,%,하위 25%·중앙값·상위 25%. 구독 20건 이상,TrustMRR 2026-12,https://trustmrr.com/saas-churn-rate,원문 확인 2026-12-31
+환불률,토익 학습 앱 이용권(국내 EdNet KT4),,4.2,,%,환불 건수 ÷ 결제 건수(결제 26583건),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
+첫 이용권 종료 뒤 90일까지 재구매율,토익 학습 앱 이용권(국내 EdNet KT4),,10.6,,%,재구매자 ÷ 첫 이용권 구매자(11747명). 종료 전에 연장한 사람 포함,EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
+첫 이용권이 끝난 뒤 90일 안 재구매율,토익 학습 앱 이용권(국내 EdNet KT4),,9.0,,%,종료 뒤에 다시 산 사람 ÷ 첫 이용권 구매자(11747명),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
+그달 결제자 중 첫 결제자 비율,월 구독(대만 음악 KKBox),3.5,4.8,8.0,%,2016년 12개월의 하위 10%·중앙값·상위 10%. 대회용 표본,KKBox WSDM 2018,https://www.kaggle.com/c/kkbox-churn-prediction-challenge,원자료 계산 2027-01-01
+그달 결제자 중 첫 결제자 비율,토익 학습 앱 이용권(국내 EdNet KT4),70.9,76.2,84.1,%,30일 묶음 4개의 하위 10%·중앙값·상위 10%(결제자 6301명),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
