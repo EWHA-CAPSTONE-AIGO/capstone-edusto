@@ -11,3 +11,5 @@ metric,segment,low,mid,high,unit,basis,source,url,checked
 환불률,온라인 강의(중국 Youdao),,4.2,,%,환불액 ÷ 총 결제액(2020년),Youdao 20-F FY2020,https://www.sec.gov/Archives/edgar/data/1781753/000119312521135545/d18074d20f.htm,TODO(확인): 검색 결과로만 확인
 월 구독 이탈률,교육 서비스(해외),,10.0,,%,중앙값. 구독 20건 이상,TrustMRR 2026-12,https://trustmrr.com/saas-churn-rate,원문 확인 2026-12-31
 월 구독 이탈률,전체 1608곳(해외),5.7,11.9,22.1,%,하위 25%·중앙값·상위 25%. 구독 20건 이상,TrustMRR 2026-12,https://trustmrr.com/saas-churn-rate,원문 확인 2026-12-31
+환불률,토익 학습 앱 이용권(국내 EdNet KT4),,4.2,,%,환불 건수 ÷ 결제 건수(결제 26583건),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
+첫 이용권 종료 뒤 90일 안 재구매율,토익 학습 앱 이용권(국내 EdNet KT4),,10.6,,%,재구매자 ÷ 첫 이용권 구매자(11747명),EdNet KT4,https://github.com/riiid/ednet,원자료 계산 2027-01-01
